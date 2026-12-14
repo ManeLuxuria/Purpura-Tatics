@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ghoul Tycoon</title>
+<meta name="claude:search" content="Jogo tycoon e gacha em navegador com tema sombrio inspirado em Tokyo Ghoul. O jogador cria conta, ganha dinheiro trabalhando, invoca personagens e vê seu perfil. Matchmaking PvP ranqueado ainda bloqueado. Visual vermelho e preto, feito para celular.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<style>
+:root{--bg:#0c0a0b;--card:#1a1416;--tx:#f2e9e9;--mut:#9a8a8c;--ac:#d0202f;--ac2:#ff4d5e;--ln:#33282b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f6eeee;--card:#fff;--tx:#1d1214;--mut:#7a6a6c;--ln:#e3d3d5}}
+:root[data-theme="dark"]{--bg:#0c0a0b;--card:#1a1416;--tx:#f2e9e9;--mut:#9a8a8c;--ln:#33282b}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+#app{max-width:480px;margin:0 auto;padding:16px 14px 90px}
+h1{font-size:28px;margin:8px 0;text-align:center;letter-spacing:1px}h1 span{color:var(--ac2)}
+h2{font-size:18px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin:12px 0}
+input{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font-size:16px}
+button{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:12px 16px;font-size:16px;font-weight:600;width:100%;margin-top:6px}
+button:active{transform:scale(.98)}button.alt{background:transparent;border:1px solid var(--ln);color:var(--tx)}
+button:disabled{opacity:.45}
+.mut{color:var(--mut);font-size:14px}.err{color:var(--ac2);min-height:20px;font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.money{font-size:20px;font-weight:700;color:var(--ac2)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{background:none;color:var(--mut);border-radius:0;margin:0;padding:12px 2px;font-size:12px;flex:1}
+nav button.on{color:var(--ac2)}nav button b{display:block;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ch{border:1px solid var(--ln);border-radius:10px;padding:8px 4px;text-align:center;font-size:12px}
+.ch i{display:block;font-style:normal;font-size:28px}
+.r0{border-color:#777}.r1{border-color:#3b82f6}.r2{border-color:#a855f7}.r3{border-color:#f59e0b;box-shadow:0 0 8px #f59e0b66}
+.pop{text-align:center;font-size:48px;animation:p .5s}@keyframes p{from{transform:scale(.3);opacity:0}}
+.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--ln)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const fa=initializeApp({apiKey:"AIzaSyBjCLhOSCESURlcXKlVaCBH7PvKewDJdjY",authDomain:"purpurataticss.firebaseapp.com",projectId:"purpurataticss",storageBucket:"purpurataticss.firebasestorage.app",messagingSenderId:"160008755958",appId:"1:160008755958:web:c02dba7836f9a9a909ead7"});
+const au=getAuth(fa),db=getFirestore(fa);
+var app=document.getElementById("app"),user,D=null,tab="work",msg="",err="",last=null,dirty=false,pendingName=null;
+var CH=[
+{n:"Garçonete do Café",e:"☕",r:0},{n:"Informante de Rua",e:"🕶️",r:0},{n:"Aprendiz Faminto",e:"🍖",r:0},{n:"Vigia Noturno",e:"🌙",r:0},
+{n:"Caçador Mascarado",e:"🎭",r:1},{n:"Investigador Júnior",e:"🔎",r:1},{n:"Barista Misterioso",e:"🫖",r:1},
+{n:"Kagune Carmesim",e:"🩸",r:2},{n:"Esquadrão Especial",e:"🛡️",r:2},
+{n:"Olho Único",e:"👁️",r:3},{n:"Rei do 24º Distrito",e:"👑",r:3}];
+var RN=["Comum","Raro","Épico","Lendário"],INC=[1,4,15,60],COST=300;
+function fmt(n){n=Math.floor(n);return n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e4?(n/1e3).toFixed(1)+"k":n.toLocaleString("pt-BR")}
+function income(){var t=0;for(var i in D.inv)t+=INC[CH[i].r]*(1+.5*(D.inv[i]-1));return t}
+function lvl(){return Math.floor(Math.sqrt(D.xp/20))+1}
+
+function save(){if(!user||!dirty)return Promise.resolve();dirty=false;D.seen=Date.now();return setDoc(doc(db,"users",user),D).catch(function(){dirty=true})}
+var EM={"auth/email-already-in-use":"Esse usuário já existe","auth/invalid-credential":"Usuário ou senha incorretos","auth/user-not-found":"Usuário ou senha incorretos","auth/wrong-password":"Usuário ou senha incorretos","auth/weak-password":"A senha precisa de 6 caracteres ou mais","auth/operation-not-allowed":"Ative E-mail/senha no Authentication do Firebase","auth/too-many-requests":"Muitas tentativas, aguarde um pouco","auth/network-request-failed":"Sem conexão com a internet"};
+async function auth(mode){
+ var n=document.getElementById("u").value.trim(),p=document.getElementById("p").value;
+ if(!/^[\w.-]{3,16}$/.test(n)){err="Usuário: 3 a 16 letras, números, . _ -";return render()}
+ if(p.length<6){err="Senha com no mínimo 6 caracteres";return render()}
+ var mail=n.toLowerCase()+"@ghoultycoon.app";
+ try{if(mode=="reg"){pendingName=n;await createUserWithEmailAndPassword(au,mail,p)}else await signInWithEmailAndPassword(au,mail,p)}
+ catch(e){err=EM[e.code]||("Erro: "+e.code);render()}}
+onAuthStateChanged(au,async function(u){
+ if(!u){user=null;D=null;render();return}
+ try{var r=doc(db,"users",u.uid),s=await getDoc(r);
+  if(s.exists())D=s.data();else{D={name:pendingName||u.email.split("@")[0],money:300,xp:0,inv:{},pulls:0,pity:0,cp:1,seen:Date.now(),mmr:1000,created:Date.now()};await setDoc(r,D)}
+  user=u.uid;
+  var off=Math.min((Date.now()-D.seen)/1000,28800)*income()*.5;
+  msg=off>=1?"Ganhos enquanto estava fora: ¥"+fmt(off):"";D.money+=off;dirty=true;tab="work";err="";render()
+ }catch(e){err="Erro ao carregar: "+(e.code||e.message);user=null;render()}});
+async function logout(){await save();dirty=false;await signOut(au)}
+function work(){var g=D.cp;D.money+=g;D.xp+=1;dirty=true;document.getElementById("mny").textContent="¥ "+fmt(D.money);document.getElementById("lv").textContent="Nv "+lvl()}
+function upCost(){return Math.floor(50*Math.pow(1.6,D.cp-1))}
+function up(){var c=upCost();if(D.money<c)return;D.money-=c;D.cp++;dirty=true;save();render()}
+function pull(n){
+ var c=COST*n;if(D.money<c)return;D.money-=c;var res=[];
+ for(var i=0;i<n;i++){
+  D.pity++;var x=Math.random()*100,r=x<1?3:x<8?2:x<30?1:0;
+  if(D.pity>=10&&r<2)r=2;if(r>=2)D.pity=0;
+  var pool=[];CH.forEach(function(c,ix){if(c.r==r)pool.push(ix)});
+  var id=pool[Math.floor(Math.random()*pool.length)];D.inv[id]=(D.inv[id]||0)+1;res.push(id);D.pulls++;D.xp+=10}
+ last=res;dirty=true;save();render()}
+function setTab(t){tab=t;msg="";render()}
+function render(){
+ if(user===undefined){app.innerHTML='<p class="mut" style="text-align:center">Carregando…</p>';return}
+ if(!user){
+  app.innerHTML='<h1>GHOUL <span>TYCOON</span></h1><p class="mut" style="text-align:center">Construa seu império nas sombras de Tóquio.</p>'+
+  '<div class="card"><h2>Entrar ou criar conta</h2><input id="u" placeholder="Usuário" autocomplete="username" autocapitalize="none"><input id="p" type="password" placeholder="Senha (mínimo 6)" autocomplete="current-password"><div class="err">'+err+'</div>'+
+  '<button onclick="auth(\'login\')">Entrar</button><button class="alt" onclick="auth(\'reg\')">Criar conta</button></div>'+
+  '<p class="mut" style="text-align:center">Sua conta e seu progresso ficam salvos online.</p>';return}
+ var h='<div class="top"><div><b>'+D.name+'</b> <span class="mut" id="lv">Nv '+lvl()+'</span></div><div class="money" id="mny">¥ '+fmt(D.money)+'</div></div>';
+ if(msg)h+='<div class="card mut">'+msg+'</div>';
+ if(tab=="work"){h+='<div class="card"><h2>🏙️ Trabalho noturno</h2><p class="mut">Toque para ganhar ¥'+D.cp+' por toque. Seus personagens rendem ¥'+fmt(income())+' por segundo.</p><button style="padding:28px;font-size:20px" onclick="work()">💴 Trabalhar</button>'+
+  '<button class="alt" '+(D.money<upCost()?"disabled":"")+' onclick="up()">⬆️ Melhorar ferramentas (¥'+fmt(upCost())+')</button></div>'}
+ if(tab=="gacha"){h+='<div class="card"><h2>🎴 Invocar personagens</h2><p class="mut">Garantia de Épico ou melhor a cada 10 invocações sem sorte. Repetidos aumentam o rendimento.</p>';
+  if(last){h+='<div class="grid">'+last.map(function(i){var c=CH[i];return '<div class="ch r'+c.r+'"><i>'+c.e+'</i>'+c.n+'<br><span class="mut">'+RN[c.r]+'</span></div>'}).join("")+'</div>'}
+  h+='<button '+(D.money<COST?"disabled":"")+' onclick="pull(1)">Invocar x1 (¥'+COST+')</button><button class="alt" '+(D.money<COST*10?"disabled":"")+' onclick="pull(10)">Invocar x10 (¥'+COST*10+')</button></div>'+
+  '<div class="card"><h2>Coleção ('+Object.keys(D.inv).length+'/'+CH.length+')</h2><div class="grid">'+CH.map(function(c,i){var q=D.inv[i];return q?'<div class="ch r'+c.r+'"><i>'+c.e+'</i>'+c.n+'<br><span class="mut">x'+q+'</span></div>':'<div class="ch" style="opacity:.3"><i>❔</i>???</div>'}).join("")+'</div></div>'}
+ if(tab=="pvp"){h+='<div class="card" style="text-align:center"><h2>⚔️ Matchmaking ranqueado</h2><div style="font-size:48px">🔒</div><p class="mut">Em breve. Junte personagens e dinheiro até lá.</p></div>'}
+ if(tab=="me"){var d=new Date(D.created).toLocaleDateString("pt-BR");
+  h+='<div class="card"><h2>👤 Perfil</h2><div class="row"><span>Usuário</span><b>'+D.name+'</b></div><div class="row"><span>Nível</span><b>'+lvl()+'</b></div><div class="row"><span>Dinheiro</span><b>¥ '+fmt(D.money)+'</b></div><div class="row"><span>Renda por segundo</span><b>¥ '+fmt(income())+'</b></div><div class="row"><span>Personagens</span><b>'+Object.keys(D.inv).length+'/'+CH.length+'</b></div><div class="row"><span>Invocações</span><b>'+D.pulls+'</b></div><div class="row"><span>Rank (MMR)</span><b>'+D.mmr+'</b></div><div class="row"><span>Conta criada em</span><b>'+d+'</b></div><button class="alt" onclick="logout()">Sair</button></div>'}
+ h+='<nav><button class="'+(tab=="work"?"on":"")+'" onclick="setTab(\'work\')"><b>💴</b>Trabalhar</button><button class="'+(tab=="gacha"?"on":"")+'" onclick="setTab(\'gacha\')"><b>🎴</b>Invocar</button><button class="'+(tab=="pvp"?"on":"")+'" onclick="setTab(\'pvp\')"><b>⚔️</b>Ranked</button><button class="'+(tab=="me"?"on":"")+'" onclick="setTab(\'me\')"><b>👤</b>Perfil</button></nav>';
+ app.innerHTML=h}
+
+setInterval(function(){if(!user||!D)return;var i=income();if(i>0){D.money+=i;dirty=true;var m=document.getElementById("mny");if(m)m.textContent="¥ "+fmt(D.money)}},1000);
+setInterval(save,60000);
+document.addEventListener("visibilitychange",function(){if(document.hidden)save()});
+window.addEventListener("pagehide",save);
+Object.assign(window,{auth:auth,work:work,up:up,pull:pull,setTab:setTab,logout:logout});
+render();
+</script>
+</body>
+</html>
