@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Púrpura Tatics</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07040d">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -39,6 +39,14 @@ nav button.on{color:var(--ac2);text-shadow:0 0 10px var(--ac)}nav button b{displ
 .t0{color:#8a8a99}.t1{color:#22c55e}.t2{color:#3b82f6}.t3{color:#a855f7}.t4{color:#ec4899}.t5{color:#f5b301}.t6{color:#ff2d55}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--ln)}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+*{-webkit-tap-highlight-color:transparent}body{-webkit-user-select:none;user-select:none}input{-webkit-user-select:text;user-select:text}
+.tabs{display:flex;gap:8px;margin:4px 0 0}.tabs button{margin:0;padding:9px;font-size:13px}.tabs button.off{background:transparent;border:1px solid var(--ln);box-shadow:none;color:var(--mut)}
+.ms{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln)}.ms button{width:auto;min-width:104px;margin:0;padding:9px 10px;font-size:13px}.ms small{display:block;color:var(--mut);font-size:13px;line-height:1.25}
+.dt{display:flex;gap:10px;border:2px solid;border-radius:12px;overflow:hidden;background:#0b0615;margin:10px 0}.dt .im{width:38%;flex:none;min-height:150px}.dt .im img,.dt .im .ph{width:100%;height:100%;object-fit:cover;display:block}
+.dt .bd{flex:1;padding:8px 8px 8px 0;font-size:14px;line-height:1.25}.dt b{font:700 14px Cinzel,serif}.dt small{display:block;color:var(--mut);font-size:12.5px;margin-top:3px}
+.tag{display:inline-block;border:1px solid var(--ln);border-radius:6px;padding:0 6px;font-size:12px;margin:2px 2px 0 0}
+.bar{display:flex;align-items:center;gap:6px;margin:3px 0;font-size:12px}.bar span{width:28px;color:var(--mut)}.bar u{flex:1;height:7px;background:#241538;border-radius:4px;overflow:hidden;text-decoration:none}.bar u i{display:block;height:100%}.bar em{width:30px;text-align:right;font-style:normal}
 </style>
 </head>
 <body>
@@ -50,31 +58,59 @@ import {getFirestore,doc,getDoc,setDoc} from "https://www.gstatic.com/firebasejs
 const fa=initializeApp({apiKey:"AIzaSyBjCLhOSCESURlcXKlVaCBH7PvKewDJdjY",authDomain:"purpurataticss.firebaseapp.com",projectId:"purpurataticss",storageBucket:"purpurataticss.firebasestorage.app",messagingSenderId:"160008755958",appId:"1:160008755958:web:c02dba7836f9a9a909ead7"});
 const au=getAuth(fa),db=getFirestore(fa);
 var DISCORD="https://discord.gg/purpura";
-var RN=["C","R","SR","E","M","L","U"],INC=[2,5,12,30,70,160,400],COST=300;
-/* Imagens: envie para a raiz do repositório com o nome do id (ex.: eto_yoshimura.png). Aceita png, jpg, jpeg e webp. */
-var CH=[{id:"eto_yoshimura",n:"Eto Yoshimura",r:6},
-{id:"rize_kamishiro",n:"Rize Kamishiro",r:4},
-{id:"ken_kaneki",n:"Ken Kaneki",r:5},
-{id:"juuzou_suzuya",n:"Juuzou Suzuya",r:3},
-{id:"ayato_kirishima",n:"Ayato Kirishima",r:3},
-{id:"touka_kirishima",n:"Touka Kirishima",r:2},
-{id:"shuu_tsukiyama",n:"Shuu Tsukiyama",r:1},
-{id:"uta",n:"Uta",r:4},
-{id:"koutarou_amon",n:"Koutarou Amon",r:2},
-{id:"nishiki_nishio",n:"Nishiki Nishio",r:0}];
+var RN=["C","R","SR","E","M","L","U"],INC=[2,5,12,30,70,160,400],BASE=300,GROW=1.06,CAP=100,SOFT=300;
+var COL=["#8a8a99","#22c55e","#3b82f6","#a855f7","#ec4899","#f5b301","#ff2d55"];
+var CL={
+assassino:{n:"Assassino",i:"⚔️",d:"Vence Estrategistas. Missões de até 15 min rendem +15%."},
+tanque:{n:"Tanque",i:"🛡️",d:"Vence Assassinos. Missões de 1 h ou mais rendem +15%."},
+estrategista:{n:"Estrategista",i:"🧠",d:"Vence Tanques. Missões terminam 10% mais rápido."},
+suporte:{n:"Suporte",i:"🎭",d:"Aumenta a renda passiva da equipe em 10%."},
+soberano:{n:"Soberano",i:"👑",d:"Domina todas as classes. Renda e missões +5%."}};
+/* Imagens: envie para a raiz do repositório com o nome do id (ex.: eto_yoshimura.png). Aceita png, jpg, jpeg e webp. a=ataque d=defesa v=velocidade */
+var CH=[
+{id:"eto_yoshimura",n:"Eto Yoshimura",r:6,cl:"soberano",a:980,d:940,v:900,sk:"Domínio Absoluto",sd:"Ignora parte da defesa dos inimigos."},
+{id:"ken_kaneki",n:"Ken Kaneki",r:5,cl:"assassino",a:900,d:760,v:850,sk:"Fúria Despertada",sd:"O ataque cresce a cada golpe recebido."},
+{id:"uta",n:"Uta",r:4,cl:"estrategista",a:780,d:720,v:800,sk:"Máscara Perfeita",sd:"Copia a classe do oponente por 1 turno."},
+{id:"rize_kamishiro",n:"Rize Kamishiro",r:4,cl:"assassino",a:830,d:650,v:780,sk:"Fome Insaciável",sd:"Recupera vida ao causar dano."},
+{id:"juuzou_suzuya",n:"Juuzou Suzuya",r:3,cl:"estrategista",a:700,d:580,v:740,sk:"Golpe Imprevisível",sd:"Chance de atacar duas vezes."},
+{id:"ayato_kirishima",n:"Ayato Kirishima",r:3,cl:"assassino",a:710,d:540,v:770,sk:"Investida Relâmpago",sd:"Sempre ataca primeiro."},
+{id:"touka_kirishima",n:"Touka Kirishima",r:2,cl:"assassino",a:560,d:470,v:650,sk:"Passo Veloz",sd:"Esquiva do primeiro ataque."},
+{id:"koutarou_amon",n:"Koutarou Amon",r:2,cl:"tanque",a:520,d:640,v:450,sk:"Guarda de Aço",sd:"Reduz o dano recebido."},
+{id:"shuu_tsukiyama",n:"Shuu Tsukiyama",r:1,cl:"suporte",a:380,d:360,v:420,sk:"Banquete Refinado",sd:"Fortalece os aliados da equipe."},
+{id:"nishiki_nishio",n:"Nishiki Nishio",r:0,cl:"tanque",a:300,d:340,v:280,sk:"Pele Dura",sd:"Resiste ao primeiro golpe."}];
 var CM={};CH.forEach(function(c){CM[c.id]=c});
-var app=document.getElementById("app"),user,D=null,tab="work",msg="",err="",last=null,dirty=false,pendingName=null;
+var MS=[
+{id:"m1",n:"Patrulha dos Becos",i:"🌃",t:60,req:0,rw:150},
+{id:"m2",n:"Assalto ao Depósito",i:"📦",t:300,req:900,rw:1000},
+{id:"m3",n:"Emboscada a Investigadores",i:"🕶️",t:900,req:2500,rw:4500},
+{id:"m4",n:"Incursão no Distrito",i:"🏚️",t:3600,req:6000,rw:24000},
+{id:"m5",n:"Grande Operação",i:"🩸",t:14400,req:12000,rw:140000}];
+var app=document.getElementById("app"),user,D=null,tab="miss",sub="pull",msg="",err="",last=null,dirty=false,pendingName=null;
 function fmt(n){n=Math.floor(n);return n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e4?(n/1e3).toFixed(1)+"k":n.toLocaleString("pt-BR")}
-function inc1(c,q){return INC[c.r]*(1+.5*(q-1))}
-function income(){var t=0;for(var i in D.inv){var c=CM[i];if(c)t+=inc1(c,D.inv[i])}return t}
+function fmtT(s){s=Math.max(0,Math.ceil(s));var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+"h ":"")+(h||m?m+"m ":"")+x+"s"}
+function pw(c){return c.a+c.d+c.v}
+function has(k){return CH.some(function(c){return c.cl==k&&D.inv[c.id]})}
+function power(){var t=0;CH.forEach(function(c){if(D.inv[c.id])t+=pw(c)});return t}
+function inc1(c,q){return INC[c.r]*(1+.5*Math.min(q-1,4))}
+function income(){var t=0;for(var i in D.inv){var c=CM[i];if(c)t+=inc1(c,D.inv[i])}
+ t*=1+(has("suporte")?.1:0)+(has("soberano")?.05:0);return t<=SOFT?t:SOFT+Math.pow(t-SOFT,.75)}
 function lvl(){return Math.floor(Math.sqrt(D.xp/20))+1}
-function upCost(){return Math.floor(50*Math.pow(1.6,D.cp-1))}
+function today(){return new Date().toLocaleDateString("sv-SE")}
+function day(){var t=today();if(D.pd!==t){D.pd=t;D.pt=0}}
+function pcost(n){var t=0;for(var i=0;i<n;i++)t+=Math.floor(BASE*Math.pow(GROW,D.pt+i));return t}
+function timeOf(m){return Math.round(m.t*(has("estrategista")?.9:1))}
+function rwOf(m){return Math.floor(m.rw*(1+(has("assassino")&&m.t<=900?.15:0)+(has("tanque")&&m.t>=3600?.15:0)+(has("soberano")?.05:0)))}
 var EX=["png","jpg","jpeg","webp"];
 function imgErr(i){var n=(+i.dataset.t||0)+1;if(n<EX.length){i.dataset.t=n;i.src=i.dataset.id+"."+EX[n]}else i.parentNode.innerHTML='<div class="ph">?</div>'}
+function imgTag(c){return '<img src="'+c.id+'.png" data-id="'+c.id+'" alt="'+c.n+'" onerror="imgErr(this)">'}
 function card(c,q,desc){
- var img='<img src="'+c.id+'.png" data-id="'+c.id+'" alt="'+c.n+'" onerror="imgErr(this)">';
- if(q===0)return '<div class="ch lock r0" style="box-shadow:none"><div class="art">'+img+'</div><b>???</b><span class="mut">'+RN[c.r]+'</span></div>';
- return '<div class="ch r'+c.r+'"><div class="art">'+img+'</div><b>'+c.n+'</b><span class="t'+c.r+'">'+RN[c.r]+(q?' · ×'+q:'')+'</span>'+(desc?'<small>+¥'+fmt(inc1(c,q||1))+'/s</small>':'')+'</div>'}
+ if(q===0)return '<div class="ch lock r0" style="box-shadow:none"><div class="art">'+imgTag(c)+'</div><b>???</b><span class="mut">'+RN[c.r]+'</span></div>';
+ return '<div class="ch r'+c.r+'"><div class="art">'+imgTag(c)+'</div><b>'+c.n+'</b><span class="t'+c.r+'">'+RN[c.r]+(q?' · ×'+q+(q>=5?' MAX':''):'')+'</span>'+(desc?'<small>+¥'+fmt(inc1(c,q||1))+'/s</small>':'')+'</div>'}
+function bar(l,v,c){return '<div class="bar"><span>'+l+'</span><u><i style="width:'+v/10+'%;background:'+c+'"></i></u><em>'+v+'</em></div>'}
+function detail(c){var q=D.inv[c.id],k=CL[c.cl];
+ return '<div class="dt r'+c.r+'"><div class="im">'+imgTag(c)+'</div><div class="bd"><b>'+c.n+'</b><br><span class="tag t'+c.r+'">'+RN[c.r]+'</span><span class="tag">'+k.i+' '+k.n+'</span>'+
+ bar("ATK",c.a,"#e11d48")+bar("DEF",c.d,"#3b82f6")+bar("VEL",c.v,"#22c55e")+
+ '<div>Poder <b>'+pw(c)+'</b></div><small>✨ '+c.sk+': '+c.sd+'</small><small>'+(q?'Você tem ×'+q+' · +¥'+fmt(inc1(c,q))+'/s':'Não obtido')+'</small></div></div>'}
 function save(){if(!user||!dirty)return Promise.resolve();dirty=false;D.seen=Date.now();return setDoc(doc(db,"users",user),D).catch(function(){dirty=true})}
 var EM={"auth/email-already-in-use":"Esse usuário já existe","auth/invalid-credential":"Usuário ou senha incorretos","auth/user-not-found":"Usuário ou senha incorretos","auth/wrong-password":"Usuário ou senha incorretos","auth/weak-password":"A senha precisa de 6 caracteres ou mais","auth/operation-not-allowed":"Ative E-mail/senha no Authentication do Firebase","auth/too-many-requests":"Muitas tentativas, aguarde um pouco","auth/network-request-failed":"Sem conexão com a internet"};
 async function auth(mode){
@@ -87,16 +123,17 @@ async function auth(mode){
 onAuthStateChanged(au,async function(u){
  if(!u){user=null;D=null;render();return}
  try{var r=doc(db,"users",u.uid),s=await getDoc(r);
-  if(s.exists())D=s.data();else{D={name:pendingName||u.email.split("@")[0],money:300,xp:0,inv:{},pulls:0,pity:0,pityL:0,cp:1,seen:Date.now(),mmr:1000,created:Date.now()};await setDoc(r,D)}
-  user=u.uid;
+  if(s.exists())D=s.data();else{D={name:pendingName||u.email.split("@")[0],money:300,xp:0,inv:{},pulls:0,pity:0,pityL:0,seen:Date.now(),mmr:1000,created:Date.now()};await setDoc(r,D)}
+  D.ms=D.ms||{};D.pt=D.pt||0;D.pd=D.pd||"";D.inv=D.inv||{};day();user=u.uid;
   var off=Math.min((Date.now()-D.seen)/1000,28800)*income()*.5;
-  msg=off>=1?"Ganhos enquanto estava fora: ¥"+fmt(off):"";D.money+=off;dirty=true;tab="work";err="";render()
+  msg=off>=1?"Ganhos enquanto estava fora: ¥"+fmt(off):"";D.money+=off;dirty=true;tab="miss";err="";render()
  }catch(e){err="Erro ao carregar: "+(e.code||e.message);user=null;render()}});
 async function logout(){await save();dirty=false;await signOut(au)}
-function work(){D.money+=D.cp;D.xp+=1;dirty=true;document.getElementById("mny").textContent="¥ "+fmt(D.money);document.getElementById("lv").textContent="Nv "+lvl()}
-function up(){var c=upCost();if(D.money<c)return;D.money-=c;D.cp++;dirty=true;save();render()}
+function startM(id){var m=MS.find(function(x){return x.id==id});if(!m||D.ms[id]||power()<m.req)return;D.ms[id]=Date.now()+timeOf(m)*1000;msg="";dirty=true;save();render()}
+function claimM(id){var m=MS.find(function(x){return x.id==id});if(!m||!D.ms[id]||Date.now()<D.ms[id])return;var g=rwOf(m);D.money+=g;D.xp+=Math.floor(m.t/30)+5;delete D.ms[id];msg="Missão concluída: +¥"+fmt(g);dirty=true;save();render()}
+function claimDaily(){var t=today();if(D.dl===t)return;D.dl=t;var g=1000+200*lvl();D.money+=g;msg="Recompensa diária: +¥"+fmt(g);dirty=true;save();render()}
 function pull(n){
- var c=COST*n;if(D.money<c)return;D.money-=c;D.pityL=D.pityL||0;var res=[];
+ day();if(D.pt+n>CAP)return;var c=pcost(n);if(D.money<c)return;D.money-=c;D.pt+=n;D.pityL=D.pityL||0;var res=[];
  for(var i=0;i<n;i++){D.pity++;D.pityL++;var x=Math.random()*100,r=x<.5?6:x<3?5:x<8?4:x<18?3:x<34?2:x<62?1:0;
   if(D.pityL>=80)r=6;else if(D.pity>=10&&r<3)r=3;
   if(r>=3)D.pity=0;if(r==6)D.pityL=0;
@@ -104,30 +141,50 @@ function pull(n){
   D.inv[ch.id]=(D.inv[ch.id]||0)+1;res.push(ch.id);D.pulls++;D.xp+=10}
  last=res;dirty=true;save();render()}
 function setTab(t){tab=t;msg="";render()}
+function setSub(t){sub=t;render()}
 function render(){
  if(user===undefined){app.innerHTML='<div class="logo">喰種</div><p class="mut" style="text-align:center">Carregando…</p>';return}
  if(!user){
   app.innerHTML='<div class="logo">喰種</div><h1>PÚRPURA TATICS</h1><p class="mut" style="text-align:center">Nas sombras de Tóquio, a fome decide quem sobrevive.</p>'+
   '<div class="card"><h2>Entrar ou criar conta</h2><input id="u" placeholder="Usuário" autocomplete="username" autocapitalize="none"><input id="p" type="password" placeholder="Senha (mínimo 6)" autocomplete="current-password"><div class="err">'+err+'</div>'+
   '<button onclick="auth(\'login\')">Entrar</button><button class="alt" onclick="auth(\'reg\')">Criar conta</button></div><a class="dc" href="'+DISCORD+'" target="_blank" rel="noopener">💬 Entrar no servidor do Discord</a>';return}
+ day();
  var h='<div class="top"><div><b>'+D.name+'</b> <span class="mut" id="lv">Nv '+lvl()+'</span></div><a href="'+DISCORD+'" target="_blank" rel="noopener">DISCORD</a><div class="money" id="mny">¥ '+fmt(D.money)+'</div></div>';
  if(msg)h+='<div class="card mut">'+msg+'</div>';
- if(tab=="work")h+='<div class="card"><h2>🌙 TURNO DA MADRUGADA</h2><p class="mut">Cada toque rende ¥'+D.cp+'. Seus personagens rendem ¥'+fmt(income())+' por segundo.</p><button style="padding:30px;font-size:20px" onclick="work()">💴 TRABALHAR</button><button class="alt" '+(D.money<upCost()?"disabled":"")+' onclick="up()">⬆️ Melhorar ferramentas (¥'+fmt(upCost())+')</button></div>';
- if(tab=="gacha"){h+='<div class="card"><h2>🎴 INVOCAR PERSONAGENS</h2><p class="mut">Chances: C 38% · R 28% · SR 16% · E 10% · M 5% · L 2,5% · U 0,5%. E ou melhor garantido a cada 10 invocações e U garantido a cada 80. Repetidos aumentam a renda.</p>';
-  if(last)h+='<div class="grid">'+last.map(function(i){return card(CM[i],0===1?0:null)}).join("")+'</div>';
-  h+='<button '+(D.money<COST?"disabled":"")+' onclick="pull(1)">Invocar ×1 (¥'+COST+')</button><button class="alt" '+(D.money<COST*10?"disabled":"")+' onclick="pull(10)">Invocar ×10 (¥'+COST*10+')</button></div>';
-  var own=CH.filter(function(c){return D.inv[c.id]}).length;
-  h+='<div class="card"><h2>COLEÇÃO ('+own+'/'+CH.length+')</h2><div class="grid">'+CH.map(function(c){var q=D.inv[c.id];return q?card(c,q,true):card(c,0)}).join("")+'</div></div>'}
- if(tab=="pvp")h+='<div class="card" style="text-align:center"><h2>⚔️ MATCHMAKING RANQUEADO</h2><div style="font-size:52px">🔒</div><p class="mut">Em breve. Junte personagens e dinheiro até lá.</p></div>';
+ if(tab=="miss"){
+  h+='<div class="card"><h2>🎁 RECOMPENSA DIÁRIA</h2><p class="mut">Uma vez por dia: ¥'+fmt(1000+200*lvl())+'.</p><button '+(D.dl===today()?'disabled':'')+' onclick="claimDaily()">'+(D.dl===today()?'Já coletada hoje':'Coletar')+'</button></div>';
+  h+='<div class="card"><h2>🎭 MISSÕES</h2><p class="mut">Seu poder: <b>'+fmt(power())+'</b> · Renda passiva: ¥'+fmt(income())+'/s. Invoque personagens para liberar missões melhores.</p>';
+  MS.forEach(function(m){var rd=D.ms[m.id],b;
+   if(rd&&Date.now()>=rd)b='<button onclick="claimM(\''+m.id+'\')">Coletar</button>';
+   else if(rd)b='<button class="alt" disabled data-rd="'+rd+'">'+fmtT((rd-Date.now())/1000)+'</button>';
+   else if(power()<m.req)b='<button class="alt" disabled>🔒 Poder '+fmt(m.req)+'</button>';
+   else b='<button onclick="startM(\''+m.id+'\')">Iniciar</button>';
+   h+='<div class="ms"><div><b>'+m.i+' '+m.n+'</b><small>'+fmtT(timeOf(m))+' · Recompensa ¥'+fmt(rwOf(m))+(m.req?' · Poder '+fmt(m.req):'')+'</small></div>'+b+'</div>'});
+  h+='</div>'}
+ if(tab=="gacha"){
+  h+='<div class="tabs"><button class="'+(sub=="pull"?"":"off")+'" onclick="setSub(\'pull\')">🎴 Invocar</button><button class="'+(sub=="list"?"":"off")+'" onclick="setSub(\'list\')">📖 Personagens</button></div>';
+  if(sub=="pull"){
+   var c1=pcost(1),c10=pcost(10),left=CAP-D.pt;
+   h+='<div class="card"><h2>🎴 INVOCAR PERSONAGENS</h2><p class="mut">Chances: C 38% · R 28% · SR 16% · E 10% · M 5% · L 2,5% · U 0,5%. E ou melhor garantido a cada 10 invocações e U garantido a cada 80.</p><p class="mut">O preço sobe a cada invocação do dia (limite de '+CAP+' por dia) e volta ao normal à meia-noite. Hoje: '+D.pt+'/'+CAP+'. Repetidos valem até ×5 e a renda acima de ¥'+SOFT+'/s rende menos.</p>';
+   if(last)h+='<div class="grid">'+last.map(function(i){return card(CM[i],null)}).join("")+'</div>';
+   h+='<button '+(left<1||D.money<c1?"disabled":"")+' onclick="pull(1)">Invocar ×1 (¥'+fmt(c1)+')</button><button class="alt" '+(left<10||D.money<c10?"disabled":"")+' onclick="pull(10)">Invocar ×10 (¥'+fmt(c10)+')</button></div>';
+   var own=CH.filter(function(c){return D.inv[c.id]}).length;
+   h+='<div class="card"><h2>COLEÇÃO ('+own+'/'+CH.length+')</h2><div class="grid">'+CH.map(function(c){var q=D.inv[c.id];return q?card(c,q,true):card(c,0)}).join("")+'</div></div>'}
+  else{
+   h+='<div class="card"><h2>⚔️ CLASSES</h2><p class="mut">Triângulo: ⚔️ Assassino vence 🧠 Estrategista, que vence 🛡️ Tanque, que vence ⚔️ Assassino. Cada classe também dá um bônus de economia enquanto você tiver um personagem dela.</p>'+
+   Object.keys(CL).map(function(k){return '<div class="row"><span>'+CL[k].i+' <b>'+CL[k].n+'</b></span></div><p class="mut" style="margin:2px 0 6px">'+CL[k].d+'</p>'}).join("")+'<p class="mut">ATK = dano, DEF = resistência, VEL = quem age primeiro. Poder = ATK + DEF + VEL. As habilidades serão usadas no ranked.</p></div>';
+   h+=CH.slice().sort(function(a,b){return b.r-a.r||pw(b)-pw(a)}).map(detail).join("")}}
+ if(tab=="pvp")h+='<div class="card" style="text-align:center"><h2>⚔️ MATCHMAKING RANQUEADO</h2><div style="font-size:52px">🔒</div><p class="mut">Em breve. Junte personagens e poder até lá.</p></div>';
  if(tab=="me"){var d=new Date(D.created).toLocaleDateString("pt-BR"),own2=CH.filter(function(c){return D.inv[c.id]}).length;
-  h+='<div class="card"><h2>👤 PERFIL</h2><div class="row"><span>Usuário</span><b>'+D.name+'</b></div><div class="row"><span>Nível</span><b>'+lvl()+'</b></div><div class="row"><span>Dinheiro</span><b>¥ '+fmt(D.money)+'</b></div><div class="row"><span>Renda por segundo</span><b>¥ '+fmt(income())+'</b></div><div class="row"><span>Personagens</span><b>'+own2+'/'+CH.length+'</b></div><div class="row"><span>Invocações</span><b>'+D.pulls+'</b></div><div class="row"><span>Rank (MMR)</span><b>'+D.mmr+'</b></div><div class="row"><span>Conta criada em</span><b>'+d+'</b></div><a class="dc" href="'+DISCORD+'" target="_blank" rel="noopener">💬 Servidor do Discord</a><button class="alt" onclick="logout()">Sair</button></div>'}
- h+='<nav>'+[["work","💴","Trabalhar"],["gacha","🎴","Invocar"],["pvp","⚔️","Ranked"],["me","👤","Perfil"]].map(function(t){return '<button class="'+(tab==t[0]?"on":"")+'" onclick="setTab(\''+t[0]+'\')"><b>'+t[1]+'</b>'+t[2]+'</button>'}).join("")+'</nav>';
+  h+='<div class="card"><h2>👤 PERFIL</h2><div class="row"><span>Usuário</span><b>'+D.name+'</b></div><div class="row"><span>Nível</span><b>'+lvl()+'</b></div><div class="row"><span>Dinheiro</span><b>¥ '+fmt(D.money)+'</b></div><div class="row"><span>Renda por segundo</span><b>¥ '+fmt(income())+'</b></div><div class="row"><span>Poder total</span><b>'+fmt(power())+'</b></div><div class="row"><span>Personagens</span><b>'+own2+'/'+CH.length+'</b></div><div class="row"><span>Invocações</span><b>'+D.pulls+'</b></div><div class="row"><span>Rank (MMR)</span><b>'+D.mmr+'</b></div><div class="row"><span>Conta criada em</span><b>'+d+'</b></div><a class="dc" href="'+DISCORD+'" target="_blank" rel="noopener">💬 Servidor do Discord</a><button class="alt" onclick="logout()">Sair</button></div>'}
+ h+='<nav>'+[["miss","🎭","Missões"],["gacha","🎴","Invocar"],["pvp","⚔️","Ranked"],["me","👤","Perfil"]].map(function(t){return '<button class="'+(tab==t[0]?"on":"")+'" onclick="setTab(\''+t[0]+'\')"><b>'+t[1]+'</b>'+t[2]+'</button>'}).join("")+'</nav>';
  app.innerHTML=h}
-setInterval(function(){if(!user||!D)return;var i=income();if(i>0){D.money+=i;dirty=true;var m=document.getElementById("mny");if(m)m.textContent="¥ "+fmt(D.money)}},1000);
+setInterval(function(){if(!user||!D)return;var i=income();if(i>0){D.money+=i;dirty=true;var m=document.getElementById("mny");if(m)m.textContent="¥ "+fmt(D.money)}
+ var done=false;document.querySelectorAll("[data-rd]").forEach(function(b){var s=(+b.dataset.rd-Date.now())/1000;if(s<=0)done=true;else b.textContent=fmtT(s)});if(done)render()},1000);
 setInterval(save,60000);
 document.addEventListener("visibilitychange",function(){if(document.hidden)save()});
 window.addEventListener("pagehide",save);
-Object.assign(window,{imgErr:imgErr,auth:auth,work:work,up:up,pull:pull,setTab:setTab,logout:logout});
+Object.assign(window,{imgErr:imgErr,auth:auth,startM:startM,claimM:claimM,claimDaily:claimDaily,pull:pull,setTab:setTab,setSub:setSub,logout:logout});
 render();
 </script>
 </body>
