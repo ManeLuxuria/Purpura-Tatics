@@ -105,6 +105,19 @@ nav button{font-size:10px}
 #bvres{max-width:480px;margin:0 auto;width:100%}
 .fi{position:relative}.fi img,.fi .ph{width:100%;height:100%;object-fit:contain;display:block}.fi .ph{font-size:30px}
 .u.big{width:32%}
+.nc-c1{color:#b46cff!important}.nc-c2{color:#7dd3fc!important}.nc-c3{color:#4ade80!important}.nc-c4{color:#ff4d6d!important}
+.nc-c5{background:linear-gradient(90deg,#f5b301,#fff1a8,#f5b301);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important}
+.nc-c6{color:#fff!important;animation:ghost 2s ease-in-out infinite alternate}@keyframes ghost{from{text-shadow:0 0 2px #fff;opacity:.55}to{text-shadow:0 0 12px #b46cff;opacity:1}}
+.nc-c7{background:linear-gradient(90deg,#ff2d55,#f5b301,#22c55e,#38bdf8,#a855f7,#ff2d55);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important;animation:rb 4s linear infinite}@keyframes rb{to{background-position:300% 0}}
+.bn-b1{background:linear-gradient(90deg,#4c1d95aa,#7b2cd922 70%,transparent)!important;border-radius:8px}
+.bn-b2{background:linear-gradient(90deg,#9f1239cc,#e11d4833 70%,transparent)!important;border-radius:8px}
+.bn-b3{background:linear-gradient(90deg,#0ea5e9aa,#a855f766 60%,#ec489933)!important;border-radius:8px}
+.bn-b4{background:linear-gradient(90deg,#b45309cc,#f5b30166 55%,transparent)!important;border-radius:8px}
+.bn-b5{background:linear-gradient(120deg,#1e1b4b,#7c3aed88,#0ea5e9aa,#1e1b4b)!important;background-size:300% 100%!important;animation:gal 6s linear infinite;border-radius:8px}@keyframes gal{to{background-position:300% 0}}
+.bnp{padding:6px 8px;border-radius:8px;margin:4px 0;font:700 12px Cinzel,serif}
+.ttl{font:700 10px Cinzel,serif;color:#ffd24a;border:1px solid #f5b30166;border-radius:6px;padding:0 5px;margin-left:4px;white-space:nowrap;display:inline-block}
+.gc{font:700 14px Cinzel,serif;color:#7dd3fc;cursor:pointer;margin-top:2px}
+.vrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--ln)}.vrow button{width:auto;min-width:104px;margin:0;padding:8px 10px;font-size:12px}.vrow small{display:block;color:var(--mut);margin-top:2px}
 </style>
 </head>
 <body>
@@ -180,7 +193,7 @@ function detail(c){var q=D.inv[c.id],k=CL[c.cl],lv=lvOf(c.id),m=mult(c.id),ea=Ma
  if(q)evo=lv<10?'<button style="padding:8px;font-size:12px" '+(D.money<evoCost(c)?"disabled":"")+' onclick="evolve(\''+c.id+'\',0)">Evoluir ¥'+fmt(evoCost(c))+'</button><button class="alt" style="padding:8px;font-size:12px" '+(q<2?"disabled":"")+' onclick="evolve(\''+c.id+'\',1)">Evoluir com 1 cópia</button>':'<small>Nível máximo</small>';
  return '<div class="dt"><div class="im">'+imgTag(c)+'</div><div class="bd"><b>'+c.n+'</b><br><span class="tag t'+c.r+'">'+RN[c.r]+'</span><span class="tag">'+k.i+' '+k.n+'</span><span class="tag">Nv '+lv+'/10</span>'+(featOn()&&c.id==FEAT.id?'<span class="tag t5">★ DESTAQUE</span>':'')+bar("ATK",ea,"#e11d48")+bar("DEF",ed,"#3b82f6")+bar("VEL",ev,"#22c55e")+'<div>Poder <b>'+(ea+ed+ev)+'</b></div><small>✨ '+c.sk+': '+c.sd+'</small><small>'+(q?'Você tem ×'+q+' · +¥'+fmt(inc1(c,q))+'/s':'Não obtido')+'</small>'+evo+'</div></div>'}
 function save(){if(!user||!dirty)return Promise.resolve();dirty=false;D.seen=Date.now();tkFix();pveFix();D.def=(D.defIds||[]).filter(function(id){return D.inv[id]}).slice(0,5).map(function(id){return {id:id,q:D.inv[id],lv:lvOf(id)}});var p=Object.assign({},D,{ts:serverTimestamp()});return setDoc(doc(db,"users",user),p).catch(function(e){if(e&&e.code=="permission-denied"){lastOk=false;resync()}else dirty=true})}
-function norm(){D.ms=D.ms||{};D.pt=D.pt||0;D.pd=D.pd||"";D.inv=D.inv||{};D.rp=D.rp==null?1000:D.rp;D.w=D.w||0;D.l=D.l||0;D.team=D.team||[];D.bd=D.bd||[];D.lv=D.lv||{};D.ac=D.ac||{};D.dq=D.dq||{d:"",p:{},c:{}};D.st=D.st||0;D.sd=D.sd||"";D.msgs=D.msgs||0;D.sh=D.sh||[];D.mbt=D.mbt||0;D.defIds=D.defIds||[];D.def=D.def||[];D.ad=D.ad||0;D.an=D.an||0}
+function norm(){D.ms=D.ms||{};D.pt=D.pt||0;D.pd=D.pd||"";D.inv=D.inv||{};D.rp=D.rp==null?1000:D.rp;D.w=D.w||0;D.l=D.l||0;D.team=D.team||[];D.bd=D.bd||[];D.lv=D.lv||{};D.ac=D.ac||{};D.dq=D.dq||{d:"",p:{},c:{}};D.st=D.st||0;D.sd=D.sd||"";D.msgs=D.msgs||0;D.sh=D.sh||[];D.mbt=D.mbt||0;D.defIds=D.defIds||[];D.def=D.def||[];D.ad=D.ad||0;D.an=D.an||0;D.vs=D.vs||0;D.vp=D.vp||{};D.eq=D.eq||{};D.vl=D.vl||[];D.xt=D.xt||0;D.gx=D.gx||0;}
 async function resync(){try{var sn=await getDoc(doc(db,"users",user));if(sn.exists()){D=sn.data();norm();dirty=false;msg="⚠️ Seus dados foram sincronizados com o servidor (uma alteração foi recusada pelas regras de segurança).";render()}}catch(e){}}
 function addBonus(g){D.money+=g;D.mbt=(D.mbt||0)+g}
 var EM={"auth/email-already-in-use":"Esse usuário já existe","auth/invalid-credential":"Usuário ou senha incorretos","auth/user-not-found":"Usuário ou senha incorretos","auth/wrong-password":"Usuário ou senha incorretos","auth/weak-password":"A senha precisa de 6 caracteres ou mais","auth/operation-not-allowed":"Ative E-mail/senha no Authentication do Firebase","auth/too-many-requests":"Muitas tentativas, aguarde um pouco","auth/network-request-failed":"Sem conexão com a internet"};
@@ -195,22 +208,22 @@ onAuthStateChanged(au,async function(u){
  if(!u){user=null;D=null;render();return}
  try{var r=doc(db,"users",u.uid),s=await getDoc(r);
   if(s.exists())D=s.data();else{D={name:pendingName||u.email.split("@")[0],money:300,xp:0,inv:{},pulls:0,pity:0,pityL:0,seen:Date.now(),mmr:1000,created:Date.now()};await setDoc(r,D)}
-  D.ms=D.ms||{};D.pt=D.pt||0;D.pd=D.pd||"";D.inv=D.inv||{};D.rp=D.rp==null?1000:D.rp;D.w=D.w||0;D.l=D.l||0;D.team=D.team||[];D.bd=D.bd||[];D.lv=D.lv||{};D.ac=D.ac||{};D.dq=D.dq||{d:"",p:{},c:{}};D.st=D.st||0;D.sd=D.sd||"";D.msgs=D.msgs||0;D.sh=D.sh||[];D.mbt=D.mbt||0;D.defIds=D.defIds||[];D.def=D.def||[];D.ad=D.ad||0;D.an=D.an||0;seasonRoll();day();user=u.uid;
+  D.ms=D.ms||{};D.pt=D.pt||0;D.pd=D.pd||"";D.inv=D.inv||{};D.rp=D.rp==null?1000:D.rp;D.w=D.w||0;D.l=D.l||0;D.team=D.team||[];D.bd=D.bd||[];D.lv=D.lv||{};D.ac=D.ac||{};D.dq=D.dq||{d:"",p:{},c:{}};D.st=D.st||0;D.sd=D.sd||"";D.msgs=D.msgs||0;D.sh=D.sh||[];D.mbt=D.mbt||0;D.defIds=D.defIds||[];D.def=D.def||[];D.ad=D.ad||0;D.an=D.an||0;D.vs=D.vs||0;D.vp=D.vp||{};D.eq=D.eq||{};D.vl=D.vl||[];D.xt=D.xt||0;D.gx=D.gx||0;seasonRoll();day();user=u.uid;
   var off=Math.min((Date.now()-D.seen)/1000,28800)*income()*.5;
-  msg=(smsg?smsg+" ":"")+(off>=1?"Ganhos enquanto estava fora: ¥"+fmt(off):"");smsg="";D.money+=off;dirty=true;tab="miss";err="";render()
+  msg=(smsg?smsg+" ":"")+(off>=1?"Ganhos enquanto estava fora: ¥"+fmt(off):"");smsg="";D.money+=off;dirty=true;tab="miss";err="";render();loadWallet(false)
  }catch(e){err="Erro ao carregar: "+(e.code||e.message);user=null;render()}});
 async function logout(){bvClose(true);chatStop();await save();dirty=false;await signOut(au)}
 function startM(id){var m=MS.find(function(x){return x.id==id});if(!m||D.ms[id]||power()<m.req)return;D.ms[id]=Date.now()+timeOf(m)*1000;msg="";dirty=true;save();render()}
 function claimM(id){var m=MS.find(function(x){return x.id==id});if(!m||!D.ms[id]||Date.now()<D.ms[id])return;var g=rwOf(m);addBonus(g);D.xp+=Math.floor(m.t/30)+5;delete D.ms[id];prog("miss");msg="Missão concluída: +¥"+fmt(g);sfx("coin");dirty=true;save();render()}
 function pull(n){
- day();if(D.pt+n>CAP)return;var c=pcost(n);if(D.money<c)return;D.money-=c;D.pt+=n;prog("pull",n);D.pityL=D.pityL||0;var res=[];
+ day();var n1=Math.min(n,Math.max(0,CAP-D.pt)),n2=n-n1;if(n2>(D.gx||0))return;var c=pcost(n1)+n2*BASE;if(D.money<c)return;D.money-=c;D.pt+=n1;D.gx=(D.gx||0)-n2;prog("pull",n);D.pityL=D.pityL||0;var res=[];
  for(var i=0;i<n;i++){D.pity++;D.pityL++;var x=Math.random()*100,r=x<.5?6:x<3?5:x<8?4:x<18?3:x<34?2:x<62?1:0;
   if(D.pityL>=80)r=6;else if(D.pity>=10&&r<3)r=3;
   if(r>=3)D.pity=0;if(r==6)D.pityL=0;
   var pool=CH.filter(function(k){return k.r==r}),ch=pool[Math.floor(Math.random()*pool.length)];if(featOn()&&r==CM[FEAT.id].r){if(Math.random()<.7)ch=CM[FEAT.id];else{var oth=pool.filter(function(k){return k.id!=FEAT.id});if(oth.length)ch=oth[Math.floor(Math.random()*oth.length)]}}
   D.inv[ch.id]=(D.inv[ch.id]||0)+1;res.push(ch.id);D.pulls++;D.xp+=10}
  last=res;dirty=true;save();var bst=0;res.forEach(function(i){bst=Math.max(bst,CM[i].r)});sfx("pull");setTimeout(function(){sfx("rar",bst)},450);render();gachaFx(bst)}
-function setTab(t){tab=t;msg="";pf=null;chatSync();render();if(tab=="chat")chatUpd();if(tab=="pvp")pvEnter()}
+function setTab(t){tab=t;msg="";pf=null;chatSync();render();if(tab=="chat")chatUpd();if(tab=="pvp")pvEnter();if(tab=="shop")loadWallet(true)}
 function setSub(t){sub=t;render()}
 var pv="arena",sl="atk",rk={t:0,list:[],loading:false,err:""},opp={list:[],loading:false,tried:false,err:""},lgs={list:[],loading:false,err:"",tried:false,t:0},bv=null,lastOk=true,atkBusy=false;
 var TR=[[0,"Larva","🐛"],[1000,"Predador","🩸"],[1200,"Carniceiro","🔪"],[1400,"Sombra","🌑"],[1600,"Soberano","👑"],[1900,"Imperador","🐉"]];
@@ -222,7 +235,7 @@ var ADV={assassino:"estrategista",estrategista:"tanque",tanque:"assassino"},SKCD
 /* ---------- tickets de arena (renovam à meia-noite de Brasília) ---------- */
 function arenaDay(){return Math.floor((Date.now()-10800000)/864e5)}
 function tkFix(){var d=arenaDay();if(D.ad!==d){D.ad=d;D.an=0}}
-function tkLeft(){return D.ad===arenaDay()?Math.max(0,10-D.an):10}
+function tkLeft(){return (D.ad===arenaDay()?Math.max(0,10-D.an):10)+(D.xt||0)}
 function resetIn(){var m=Math.max(0,Math.floor(((arenaDay()+1)*864e5+10800000-Date.now())/60000));return Math.floor(m/60)+"h "+(m%60)+"m"}
 /* ---------- simulador de batalha em tempo real (determinístico) ---------- */
 function mkTeam2(list,side){
@@ -303,7 +316,7 @@ function setPv(p){pf=null;pv=p;msg="";if(p=="arena"&&!opp.tried)loadOpp();else i
 async function loadRk(force){
  if(rk.loading||(!force&&Date.now()-rk.t<30000)){render();return}
  rk.loading=true;rk.err="";render();
- try{var r=await getDocs(query(collection(db,"users"),orderBy("rp","desc"),limit(50)));rk.list=r.docs.map(function(d){var x=d.data();return {uid:d.id,name:x.name,rp:x.rp,w:x.w||0,l:x.l||0,av:x.av||"",xp:x.xp||0,ac:Object.keys(x.ac||{}).length,team:(x.def||[]).filter(function(e){return CM[e.id]}).map(function(e){return {id:e.id,q:e.q||1,lv:e.lv||1}})}});rk.t=Date.now()}
+ try{var r=await getDocs(query(collection(db,"users"),orderBy("rp","desc"),limit(50)));rk.list=r.docs.map(function(d){var x=d.data();return {uid:d.id,name:x.name,rp:x.rp,w:x.w||0,l:x.l||0,av:x.av||"",eq:x.eq||{},xp:x.xp||0,ac:Object.keys(x.ac||{}).length,team:(x.def||[]).filter(function(e){return CM[e.id]}).map(function(e){return {id:e.id,q:e.q||1,lv:e.lv||1}})}});rk.t=Date.now()}
  catch(e){rk.err=e.code||"erro"}
  rk.loading=false;render()}
 /* ---------- oponentes e ataque ---------- */
@@ -330,7 +343,7 @@ async function attack(i){
  try{
   dirty=true;await save();
   var seed=user+"|"+o.uid+"|"+Date.now(),res=sim2(team,o.team,seed),win=res.winner=="A",d=eloD(D.rp,o.rp,win),rp0=D.rp;
-  tkFix();D.an++;D.rp=Math.max(0,D.rp+d);if(win){D.w++;prog("win")}else D.l++;dirty=true;
+  tkFix();if(D.an<10)D.an++;else D.xt=Math.max(0,(D.xt||0)-1);D.rp=Math.max(0,D.rp+d);if(win){D.w++;prog("win")}else D.l++;dirty=true;
   if(!(await saveOk()))return;
   o.hit=true;
   if(o.real)setDoc(doc(collection(db,"attacks")),{atk:user,atkName:D.name,def:o.uid,defName:o.name,atkTeam:team,defTeam:o.team,seed:seed,win:win,d:d,t:Date.now(),atkRp:rp0}).catch(function(){});
@@ -390,14 +403,14 @@ function bvClose(silent){var b=bv;if(b){clearInterval(b.timer);bv=null}var el=do
 function oppCard(o,i){var x=tier(o.rp),ids=o.team.map(function(e){return e.id});
  return '<div class="op"><div style="display:flex;align-items:center;gap:10px">'+(o.npc?'<span class="av" style="width:40px;height:40px">🤖</span>':avTag(o.av,40))+'<div style="flex:1;min-width:0"><b>'+esc(o.name)+'</b>'+(o.npc?' <span class="tag">Bot</span>':'')+'<br><span class="mut">'+x[2]+' '+x[1]+' · '+o.rp+' pts · Poder '+fmt(tpw(o.team))+'</span></div></div><div class="mut" style="font-size:13px;margin:6px 0 0">🛡️ '+names(ids)+'</div><button '+(o.hit||tkLeft()<1||atkBusy?"disabled":"")+' onclick="attack('+i+')">'+(o.hit?'✓ Já atacado':'⚔️ Atacar · +'+eloD(D.rp,o.rp,true)+' / '+eloD(D.rp,o.rp,false)+' pts')+'</button></div>'}
 function pvpView(){
- var tr=tier(D.rp),h='<div class="card"><h2>⚔️ ARENA RANQUEADA</h2><span style="font-size:28px">'+tr[2]+'</span> <b>'+tr[1]+'</b><br><span class="mut">'+D.rp+' pontos · '+D.w+'V / '+D.l+'D · winrate '+wr(D.w,D.l)+'</span><br><span class="mut">Temporada '+seasonId()+' · termina em '+seasonLeft()+' dia(s) · recompensa do seu elo: ¥'+fmt(SRW[TR.indexOf(tr)])+'</span><div style="margin-top:8px;font-size:18px">🎟️ <b>'+tkLeft()+'/10</b> <span class="mut" style="font-size:14px">tickets de arena · renovam em '+resetIn()+'</span></div></div>';
+ var tr=tier(D.rp),h='<div class="card"><h2>⚔️ ARENA RANQUEADA</h2><span style="font-size:28px">'+tr[2]+'</span> <b>'+tr[1]+'</b><br><span class="mut">'+D.rp+' pontos · '+D.w+'V / '+D.l+'D · winrate '+wr(D.w,D.l)+'</span><br><span class="mut">Temporada '+seasonId()+' · termina em '+seasonLeft()+' dia(s) · recompensa do seu elo: ¥'+fmt(SRW[TR.indexOf(tr)])+'</span><div style="margin-top:8px;font-size:18px">🎟️ <b>'+tkLeft()+'</b>'+(D.xt?' (inclui '+D.xt+' extras VIP)':'/10')+' <span class="mut" style="font-size:14px">tickets de arena · renovam em '+resetIn()+'</span></div></div>';
  h+='<div class="tabs">'+[["arena","⚔️ Arena"],["times","🧩 Times"],["rk","🏆 Ranking"],["reg","📜 Registro"]].map(function(x){return '<button class="'+(pv==x[0]?"":"off")+'" onclick="setPv(\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'</div>';
  if(pv=="rk"){
   if(pf)return h+pfView();
   h+='<div class="card"><h2>🏆 RANKING GLOBAL</h2>';
   if(rk.err)h+='<p class="err">Erro ao carregar: '+rk.err+'</p>';
   if(rk.loading&&!rk.list.length)h+='<p class="mut">Carregando…</p>';
-  h+=rk.list.map(function(p,i){var x=tier(p.rp);return '<div class="rk'+(p.uid==user?" me":"")+'" style="cursor:pointer" onclick="setPf(\''+p.uid+'\')"><div class="p">'+(i+1)+'</div>'+avTag(p.av,34)+'<div class="n"><b>'+esc(p.name)+'</b><small>'+x[2]+' '+x[1]+' · '+p.w+'V / '+p.l+'D · '+wr(p.w,p.l)+'</small></div><b>'+p.rp+'</b></div>'}).join("");
+  h+=rk.list.map(function(p,i){var x=tier(p.rp);return '<div class="rk'+(p.uid==user?" me":"")+bnCls(p.eq)+'" style="cursor:pointer" onclick="setPf(\''+p.uid+'\')"><div class="p">'+(i+1)+'</div>'+avTag(p.av,34)+'<div class="n"><b class="'+ncCls(p.eq)+'">'+esc(p.name)+'</b>'+ttlTag(p.eq)+'<small>'+x[2]+' '+x[1]+' · '+p.w+'V / '+p.l+'D · '+wr(p.w,p.l)+'</small></div><b>'+p.rp+'</b></div>'}).join("");
   if(!rk.list.length&&!rk.loading&&!rk.err)h+='<p class="mut">Ninguém no ranking ainda.</p>';
   return h+'<button class="alt" '+(rk.loading?"disabled":"")+' onclick="loadRk(true)">Atualizar</button></div>'}
  if(pv=="reg"){
@@ -509,18 +522,18 @@ function achView(){var n=Object.keys(D.ac).length;return '<div class="card"><h2>
 function histView(){if(!D.sh.length)return "";return '<div class="card"><h2>🏁 TEMPORADAS ANTERIORES</h2>'+D.sh.slice().reverse().map(function(x){return '<div class="row"><span>'+x.s+'</span><b>'+(x.i||"")+' '+x.t+' · '+x.rp+' pts</b></div>'}).join("")+'</div>'}
 function setPf(u){pf=u;render()}
 function pfView(){var p=rk.list.find(function(x){return x.uid==pf});if(!p){pf=null;return ""}var x=tier(p.rp),L=Math.floor(Math.sqrt(p.xp/20))+1;
- return '<div class="card"><button class="alt" style="width:auto;margin:0 0 10px" onclick="setPf(null)">← Voltar</button><div style="display:flex;align-items:center;gap:12px">'+avTag(p.av,64)+'<div><b style="font-size:18px">'+esc(p.name)+'</b><br><span class="mut">'+x[2]+' '+x[1]+' · '+p.rp+' pts</span></div></div><div class="row"><span>Nível</span><b>'+L+'</b></div><div class="row"><span>Vitórias / Derrotas</span><b>'+p.w+' / '+p.l+' ('+wr(p.w,p.l)+')</b></div><div class="row"><span>Conquistas</span><b>'+p.ac+'/'+ACH.length+'</b></div></div>'+
+ return '<div class="card'+bnCls(p.eq)+'"><button class="alt" style="width:auto;margin:0 0 10px" onclick="setPf(null)">← Voltar</button><div style="display:flex;align-items:center;gap:12px">'+avTag(p.av,64)+'<div><b style="font-size:18px" class="'+ncCls(p.eq)+'">'+esc(p.name)+'</b>'+ttlTag(p.eq)+'<br><span class="mut">'+x[2]+' '+x[1]+' · '+p.rp+' pts</span></div></div><div class="row"><span>Nível</span><b>'+L+'</b></div><div class="row"><span>Vitórias / Derrotas</span><b>'+p.w+' / '+p.l+' ('+wr(p.w,p.l)+')</b></div><div class="row"><span>Conquistas</span><b>'+p.ac+'/'+ACH.length+'</b></div></div>'+
  '<div class="card"><h2>TIME DE DEFESA</h2>'+(p.team.length?'<div class="grid g3">'+p.team.map(function(e){var c=CM[e.id];return '<div class="ch"><div class="art">'+imgTag(c)+'</div><b>'+c.n+'</b><span class="t'+c.r+'">'+RN[c.r]+' · Nv '+e.lv+'</span></div>'}).join("")+'</div>':'<p class="mut">Sem time definido.</p>')+'</div>'}
 function chatStop(){if(chat.unsub){chat.unsub();chat.unsub=null}chat.ok=false}
 function chatSync(){
  if(tab=="chat"&&!chat.unsub){try{chat.unsub=onSnapshot(query(collection(db,"chat"),orderBy("t","desc"),limit(40)),function(sn){chat.list=sn.docs.map(function(d){return d.data()}).reverse();chat.ok=true;chat.err="";chatUpd()},function(e){chat.err=e.code||"erro";chatUpd()})}catch(e){chat.err="erro"}}
  else if(tab!="chat"&&chat.unsub)chatStop()}
 function chatMsgs(){if(chat.err)return '<p class="err">Erro no chat: '+esc(chat.err)+'. Confira as regras do Firestore.</p>';if(!chat.ok)return '<p class="mut">Carregando…</p>';if(!chat.list.length)return '<p class="mut">Nenhuma mensagem ainda. Seja o primeiro!</p>';
- return chat.list.map(function(m){return '<div class="cm"><b class="'+(m.uid==user?"me":"")+'">'+esc(m.name)+'</b> <small>'+hhmm(m.t)+'</small><br>'+esc(m.text)+'</div>'}).join("")}
+ return chat.list.map(function(m){return '<div class="cm"><b class="'+(m.uid==user?"me ":"")+ncCls({c:m.co})+'">'+esc(m.name)+'</b>'+ttlTag({t:m.ti})+' <small>'+hhmm(m.t)+'</small><br>'+esc(m.text)+'</div>'}).join("")}
 function chatUpd(){var el=document.getElementById("cm");if(tab=="chat"&&cs=="game"&&el){el.innerHTML=chatMsgs();el.scrollTop=el.scrollHeight}}
 function setCs(x){cs=x;render();if(cs=="game")chatUpd()}
 function sendChat(){var el=document.getElementById("ct");if(!el)return;var t=(el.value||"").trim().slice(0,200);if(!t||Date.now()<chat.cd)return;chat.cd=Date.now()+3000;
- setDoc(doc(collection(db,"chat")),{uid:user,name:D.name,text:t,t:Date.now()}).then(function(){D.msgs=(D.msgs||0)+1;prog("chat");dirty=true;save()}).catch(function(e){chat.err=e.code||"erro";chatUpd()});
+ setDoc(doc(collection(db,"chat")),{uid:user,name:D.name,text:t,t:Date.now(),ti:(D.eq&&D.eq.t)||"",co:(D.eq&&D.eq.c)||""}).then(function(){D.msgs=(D.msgs||0)+1;prog("chat");dirty=true;save()}).catch(function(e){chat.err=e.code||"erro";chatUpd()});
  el.value="";chatDraft=""}
 function chatView(){
  var h='<div class="tabs"><button class="'+(cs=="game"?"":"off")+'" onclick="setCs(\'game\')">💬 Chat do jogo</button><button class="'+(cs=="dc"?"":"off")+'" onclick="setCs(\'dc\')">🎧 Discord</button></div>';
@@ -595,15 +608,54 @@ async function raidFight(){
   bvStart(res,{a:D.name,b:RAIDB.n,rank:false,head:'<div class="res w" style="font-size:22px">🌋 DANO NA RAID</div>',html:'<p class="mut" style="text-align:center">Dano causado: <b>'+fmt(dmg)+'</b> · Recompensa: <b>+¥'+fmt(rw)+'</b></p>'})
  }finally{atkBusy=false}}
 function claimRaid(){if(!raid.d||raid.d.hp>0||!raid.my||!(raid.my.dmg>0)||D.rdk===RAID.id)return;D.rdk=RAID.id;addBonus(RAID.bonus);msg="🏆 Bônus da raid: +¥"+fmt(RAID.bonus);sfx("coin");dirty=true;save();render()}
-function render(){
-var _c=document.getElementById("ct");if(_c)chatDraft=_c.value;
+var VIP=[{gc:100,brl:"4,90"},{gc:500,brl:"24,50"},{gc:1000,brl:"48,90"},{gc:2000,brl:"97,90"},{gc:5000,brl:"244,90"}];
+var PIX="luxuriamanel@gmail.com",DCU="maneluxuria",shopSub="buy",wal={c:0,ok:false,err:""};
+var COS={
+t:[{id:"t1",n:"Sombra do Distrito",p:80},{id:"t2",n:"Predador Noturno",p:120},{id:"t3",n:"Máscara Carmesim",p:200},{id:"t4",n:"Rei das Ruas",p:350},{id:"t5",n:"Lenda Viva",p:600},{id:"t6",n:"Soberano da Noite",p:1000}],
+c:[{id:"c1",n:"Roxo Neon",p:60},{id:"c2",n:"Azul Gelo",p:60},{id:"c3",n:"Verde Tóxico",p:60},{id:"c4",n:"Vermelho Sangue",p:100},{id:"c5",n:"Dourado",p:180},{id:"c6",n:"Fantasma",p:250},{id:"c7",n:"Arco-íris",p:450}],
+b:[{id:"b1",n:"Névoa Roxa",p:100},{id:"b2",n:"Chamas Carmesim",p:180},{id:"b3",n:"Neon de Tóquio",p:260},{id:"b4",n:"Ouro Imperial",p:500},{id:"b5",n:"Galáxia",p:800}]};
+var COSN={t:"Títulos",c:"Cores de nome no chat",b:"Banners de rank"};
+function COSM(k,id){var l=COS[k]||[];for(var i=0;i<l.length;i++)if(l[i].id==id)return l[i];return null}
+function ncCls(eq){return eq&&eq.c&&COSM("c",eq.c)?"nc-"+eq.c:""}
+function bnCls(eq){return eq&&eq.b&&COSM("b",eq.b)?" bn-"+eq.b:""}
+function ttlTag(eq){var t=eq&&eq.t&&COSM("t",eq.t);return t?' <span class="ttl">'+esc(t.n)+'</span>':''}
+function vipBal(){return Math.max(0,(wal.c||0)-((D&&D.vs)||0))}
+async function loadWallet(force){if(!user)return;try{var sn=await getDoc(doc(db,"wallet",user));wal.c=sn.exists()?(sn.data().coins||0):0;wal.ok=true;wal.err=""}catch(e){wal.err=e.code||"erro"}render()}
+function pcostN(n){var n1=Math.min(n,Math.max(0,CAP-D.pt)),n2=n-n1;return pcost(n1)+n2*BASE}
+function setShop(x){shopSub=x;msg="";render()}
+async function copyK(k){var s;
+ if(k=="pix")s=PIX;else if(k=="id")s="Usuário: "+D.name+" · ID: "+user;else{var p=VIP[+k.slice(1)];s="Comprovante PIX · Pacote: "+p.gc+" Ghoul Coins (R$ "+p.brl+") · Usuário no jogo: "+D.name+" · ID: "+user}
+ try{await navigator.clipboard.writeText(s);msg="📋 Copiado!"}catch(e){msg="Não foi possível copiar automaticamente. Copie manualmente: "+s}render()}
+async function buyVip(k,id,n){
+ n=n||1;await loadWallet(true);var p,it;
+ if(k=="xt")p=50*n;else if(k=="gx")p=100;else{it=COSM(k,id);if(!it)return;if(D.vp&&D.vp[k]&&D.vp[k][id]){msg="Você já tem este item.";return render()}p=it.p}
+ if(vipBal()<p){msg="Ghoul Coins insuficientes: faltam "+fmt(p-vipBal())+" GC.";return render()}
+ D.vs=(D.vs||0)+p;
+ if(k=="xt")D.xt=(D.xt||0)+n;else if(k=="gx")D.gx=(D.gx||0)+50;else{D.vp=D.vp||{};D.vp[k]=D.vp[k]||{};D.vp[k][id]=1;D.eq=D.eq||{};D.eq[k]=id}
+ D.vl=(D.vl||[]).concat([{t:Date.now(),k:k+(id?":"+id:""),p:p,n:n}]).slice(-40);
+ msg="✅ Compra realizada: −"+p+" GC";sfx("coin");dirty=true;await save();render()}
+function equipVip(k,id){D.eq=D.eq||{};D.eq[k]=D.eq[k]==id?"":id;dirty=true;save();render()}
+function shopView(){
+ var b=vipBal(),h='<div class="card"><h2>💠 GHOUL COINS</h2><div style="font-size:26px;font-weight:700;color:#7dd3fc">💠 '+fmt(b)+' GC</div>'+(wal.err?'<p class="err">Não foi possível ler seu saldo ('+wal.err+'). Confira as regras do Firestore.</p>':'')+'<p class="mut">A moeda VIP compra tickets de arena, giros extras e cosméticos.</p></div>';
+ h+='<div class="tabs">'+[["buy","💠 Comprar"],["items","🎟️ Itens"],["cos","🎨 Estilo"]].map(function(x){return '<button class="'+(shopSub==x[0]?"":"off")+'" onclick="setShop(\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'</div>';
+ if(shopSub=="buy"){
+  h+='<div class="card"><h2>COMO COMPRAR</h2><p class="mut">1) Faça o PIX do pacote que quiser para a chave <b>'+PIX+'</b>.<br>2) Envie o comprovante no Discord para <b>'+DCU+'</b> em até 24h, informando seu usuário e ID (use os botões de copiar abaixo).<br>3) Suas Ghoul Coins entram na sua conta em até 24h depois do envio.</p><button class="alt" onclick="copyK(\'pix\')">📋 Copiar chave PIX</button><button class="alt" onclick="copyK(\'id\')">📋 Copiar meu usuário e ID</button><a class="dc" href="'+DISCORD+'" target="_blank" rel="noopener">💬 Ir para o Discord</a></div>';
+  h+='<div class="card"><h2>PACOTES</h2>'+VIP.map(function(p,i){return '<div class="vrow"><div><b>💠 '+fmt(p.gc)+' GC</b><small>R$ '+p.brl+'</small></div><button class="alt" onclick="copyK(\'p'+i+'\')">📋 Copiar pedido</button></div>'}).join("")+'<p class="mut">Depois do pagamento, cole o pedido copiado no Discord junto com o comprovante.</p></div>'}
+ if(shopSub=="items"){
+  h+='<div class="card"><h2>🎟️ TICKETS E GIROS</h2><div class="vrow"><div><b>Ticket de arena</b><small>+1 ataque extra, não expira · 50 GC cada · você tem '+(D.xt||0)+'</small></div><div style="display:flex;flex-direction:column;gap:4px"><button '+(b<50?"disabled":"")+' onclick="buyVip(\'xt\',\'\',1)">×1 · 50 GC</button><button class="alt" '+(b<250?"disabled":"")+' onclick="buyVip(\'xt\',\'\',5)">×5 · 250 GC</button></div></div>';
+  h+='<div class="vrow"><div><b>Passe de giros</b><small>Libera +50 giros além do limite diário de '+CAP+'. Cada giro extra custa ¥'+BASE+' · restam '+(D.gx||0)+'</small></div><button '+(b<100?"disabled":"")+' onclick="buyVip(\'gx\',\'\',1)">100 GC</button></div></div>'}
+ if(shopSub=="cos"){["t","c","b"].forEach(function(k){h+='<div class="card"><h2>'+COSN[k].toUpperCase()+'</h2>'+COS[k].map(function(it){
+   var own=D.vp&&D.vp[k]&&D.vp[k][it.id],on=D.eq&&D.eq[k]==it.id,pre=k=="t"?'<span class="ttl">'+esc(it.n)+'</span>':k=="c"?'<b class="nc-'+it.id+'">'+esc(D.name)+'</b>':'<div class="bnp bn-'+it.id+'">'+esc(it.n)+'</div>';
+   return '<div class="vrow"><div><b>'+esc(it.n)+'</b><small>'+pre+(own?'':' · '+it.p+' GC')+'</small></div>'+(own?'<button class="'+(on?"":"alt")+'" onclick="equipVip(\''+k+'\',\''+it.id+'\')">'+(on?"✓ Equipado":"Equipar")+'</button>':'<button '+(b<it.p?"disabled":"")+' onclick="buyVip(\''+k+'\',\''+it.id+'\')">Comprar</button>')+'</div>'}).join("")+'</div>'})}
+ return h}
+function render(){var _c=document.getElementById("ct");if(_c)chatDraft=_c.value;
  if(user===undefined){app.innerHTML='<div class="logo">喰種</div><p class="mut" style="text-align:center">Carregando…</p>';return}
  if(!user){
   app.innerHTML='<div class="logo">喰種</div><h1>PÚRPURA TATICS</h1><p class="mut" style="text-align:center">Nas sombras de Tóquio, a fome decide quem sobrevive.</p>'+
   '<div class="card"><h2>Entrar ou criar conta</h2><input id="u" placeholder="Usuário" autocomplete="username" autocapitalize="none"><input id="p" type="password" placeholder="Senha (mínimo 6)" autocomplete="current-password"><div class="err">'+err+'</div>'+
   '<button onclick="auth(\'login\')">Entrar</button><button class="alt" onclick="auth(\'reg\')">Criar conta</button></div><a class="dc" href="'+DISCORD+'" target="_blank" rel="noopener">💬 Entrar no servidor do Discord</a>';return}
  day();
- var h=lvChk()+'<div class="top"><div style="display:flex;align-items:center;gap:8px">'+avTag(D.av,36)+'<div><b>'+D.name+'</b><br><span class="mut" id="lv">Nv '+lvl()+'</span></div></div><div style="display:flex;gap:6px;align-items:center"><a href="'+DISCORD+'" target="_blank" rel="noopener">DISCORD</a><button class="snd" onclick="toggleSnd()">'+(snd?"🔊":"🔇")+'</button></div><div class="money" id="mny">¥ '+fmt(D.money)+'</div></div>'+xpBar();
+ var h=lvChk()+'<div class="top"><div style="display:flex;align-items:center;gap:8px">'+avTag(D.av,36)+'<div><b>'+D.name+'</b><br><span class="mut" id="lv">Nv '+lvl()+'</span></div></div><div style="display:flex;gap:6px;align-items:center"><a href="'+DISCORD+'" target="_blank" rel="noopener">DISCORD</a><button class="snd" onclick="toggleSnd()">'+(snd?"🔊":"🔇")+'</button></div><div style="text-align:right"><div class="money" id="mny">¥ '+fmt(D.money)+'</div><div class="gc" onclick="setTab(\'shop\')">💠 '+fmt(vipBal())+' GC</div></div></div>'+xpBar();
  if(msg)h+='<div class="card mut">'+msg+'</div>';
  if(tab=="miss"){h+=mtTabs();if(mt=="boss")h+=bossView();else if(mt=="raid")h+=raidView();else{
   h+='<div class="card"><h2>🎁 RECOMPENSA DIÁRIA</h2><p class="mut">Hoje: ¥'+fmt(dailyAmt())+'. Sequência atual: '+curSt()+' dia(s). O bônus cresce até o 7º dia.</p><button '+(D.dl===today()?'disabled':'')+' onclick="claimDaily()">'+(D.dl===today()?'Já coletada hoje':'Coletar')+'</button></div>';
@@ -618,8 +670,8 @@ var _c=document.getElementById("ct");if(_c)chatDraft=_c.value;
  if(tab=="gacha"){
   h+='<div class="tabs"><button class="'+(sub=="pull"?"":"off")+'" onclick="setSub(\'pull\')">🎴 Invocar</button><button class="'+(sub=="list"?"":"off")+'" onclick="setSub(\'list\')">📖 Personagens</button></div>';
   if(sub=="pull"){
-   var c1=pcost(1),c10=pcost(10),left=CAP-D.pt;
-   h+=featCard();h+='<div class="card"><h2>🎴 INVOCAR PERSONAGENS</h2><p class="mut">Chances: C 38% · R 28% · SR 16% · E 10% · M 5% · L 2,5% · U 0,5%. E ou melhor garantido a cada 10 invocações e U garantido a cada 80.</p><p class="mut">O preço sobe a cada invocação do dia (limite de '+CAP+' por dia) e volta ao normal à meia-noite. Hoje: '+D.pt+'/'+CAP+'. Repetidos valem até ×5 e a renda acima de ¥'+SOFT+'/s rende menos.</p>';
+   var c1=pcostN(1),c10=pcostN(10),left=CAP-D.pt+(D.gx||0);
+   h+=featCard();h+='<div class="card"><h2>🎴 INVOCAR PERSONAGENS</h2><p class="mut">Chances: C 38% · R 28% · SR 16% · E 10% · M 5% · L 2,5% · U 0,5%. E ou melhor garantido a cada 10 invocações e U garantido a cada 80.</p><p class="mut">O preço sobe a cada invocação do dia (limite de '+CAP+' por dia) e volta ao normal à meia-noite. Hoje: '+D.pt+'/'+CAP+(D.gx?' · giros extras do passe VIP: '+D.gx:'')+'. Repetidos valem até ×5 e a renda acima de ¥'+SOFT+'/s rende menos.</p>';
    if(last)h+='<div class="grid">'+last.map(function(i){return card(CM[i],null)}).join("")+'</div>';
    h+='<button '+(left<1||D.money<c1?"disabled":"")+' onclick="pull(1)">Invocar ×1 (¥'+fmt(c1)+')</button><button class="alt" '+(left<10||D.money<c10?"disabled":"")+' onclick="pull(10)">Invocar ×10 (¥'+fmt(c10)+')</button></div>';
    var own=CH.filter(function(c){return D.inv[c.id]}).length;
@@ -628,17 +680,17 @@ var _c=document.getElementById("ct");if(_c)chatDraft=_c.value;
    h+='<div class="card"><h2>⚔️ CLASSES</h2><p class="mut">Triângulo: ⚔️ Assassino vence 🧠 Estrategista, que vence 🛡️ Tanque, que vence ⚔️ Assassino. Cada classe também dá um bônus de economia enquanto você tiver um personagem dela.</p>'+
    Object.keys(CL).map(function(k){return '<div class="row"><span>'+CL[k].i+' <b>'+CL[k].n+'</b></span></div><p class="mut" style="margin:2px 0 6px">'+CL[k].d+'</p>'}).join("")+'<p class="mut">ATK = dano, DEF = resistência, VEL = quem age primeiro. Poder = ATK + DEF + VEL. As habilidades serão usadas no ranked.</p></div>';
    h+=CH.slice().sort(function(a,b){return b.r-a.r||pw(b)-pw(a)}).map(detail).join("")}}
- if(tab=="pvp")h+=pvpView();if(tab=="chat")h+=chatView();
+ if(tab=="pvp")h+=pvpView();if(tab=="shop")h+=shopView();if(tab=="chat")h+=chatView();
  if(tab=="me"){var d=new Date(D.created).toLocaleDateString("pt-BR"),own2=CH.filter(function(c){return D.inv[c.id]}).length;
-  h+='<div class="card"><h2>👤 PERFIL</h2><div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">'+avTag(D.av,72)+'<button class="alt" style="width:auto;margin:0" onclick="togAv()">Trocar avatar</button></div>'+(pickAv?avPick():"")+'<div class="row"><span>Usuário</span><b>'+D.name+'</b></div><div class="row"><span>Nível</span><b>'+lvl()+'</b></div><div class="row"><span>Dinheiro</span><b>¥ '+fmt(D.money)+'</b></div><div class="row"><span>Renda por segundo</span><b>¥ '+fmt(income())+'</b></div><div class="row"><span>Poder total</span><b>'+fmt(power())+'</b></div><div class="row"><span>Personagens</span><b>'+own2+'/'+CH.length+'</b></div><div class="row"><span>Invocações</span><b>'+D.pulls+'</b></div><div class="row"><span>Elo</span><b>'+tier(D.rp)[2]+' '+tier(D.rp)[1]+' · '+D.rp+'</b></div><div class="row"><span>Vitórias / Derrotas</span><b>'+D.w+' / '+D.l+' ('+wr(D.w,D.l)+')</b></div><div class="row"><span>Conta criada em</span><b>'+d+'</b></div><a class="dc" href="'+DISCORD+'" target="_blank" rel="noopener">💬 Servidor do Discord</a><button class="alt" onclick="logout()">Sair</button></div>'+achView()+histView()}
- h+='<nav>'+[["miss","🎭","Missões"],["gacha","🎴","Invocar"],["pvp","⚔️","Ranked"],["chat","💬","Chat"],["me","👤","Perfil"]].map(function(t){return '<button class="'+(tab==t[0]?"on":"")+'" onclick="setTab(\''+t[0]+'\')"><b>'+t[1]+'</b>'+t[2]+(dotOf(t[0])?'<i class="dot"></i>':'')+'</button>'}).join("")+'</nav>';
+  h+='<div class="card"><h2>👤 PERFIL</h2><div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">'+avTag(D.av,72)+'<button class="alt" style="width:auto;margin:0" onclick="togAv()">Trocar avatar</button></div>'+(pickAv?avPick():"")+'<div class="row"><span>Usuário</span><b class="'+ncCls(D.eq)+'">'+D.name+'</b>'+ttlTag(D.eq)+'</div><div class="row"><span>Nível</span><b>'+lvl()+'</b></div><div class="row"><span>Dinheiro</span><b>¥ '+fmt(D.money)+'</b></div><div class="row"><span>Renda por segundo</span><b>¥ '+fmt(income())+'</b></div><div class="row"><span>Poder total</span><b>'+fmt(power())+'</b></div><div class="row"><span>Personagens</span><b>'+own2+'/'+CH.length+'</b></div><div class="row"><span>Invocações</span><b>'+D.pulls+'</b></div><div class="row"><span>Elo</span><b>'+tier(D.rp)[2]+' '+tier(D.rp)[1]+' · '+D.rp+'</b></div><div class="row"><span>Vitórias / Derrotas</span><b>'+D.w+' / '+D.l+' ('+wr(D.w,D.l)+')</b></div><div class="row"><span>Conta criada em</span><b>'+d+'</b></div><a class="dc" href="'+DISCORD+'" target="_blank" rel="noopener">💬 Servidor do Discord</a><button class="alt" onclick="logout()">Sair</button></div>'+achView()+histView()}
+ h+='<nav>'+[["miss","🎭","Missões"],["gacha","🎴","Invocar"],["pvp","⚔️","Ranked"],["shop","💎","Loja"],["chat","💬","Chat"],["me","👤","Perfil"]].map(function(t){return '<button class="'+(tab==t[0]?"on":"")+'" onclick="setTab(\''+t[0]+'\')"><b>'+t[1]+'</b>'+t[2]+(dotOf(t[0])?'<i class="dot"></i>':'')+'</button>'}).join("")+'</nav>';
  app.innerHTML=h}
 setInterval(function(){if(!user||!D)return;var i=income();if(i>0){D.money+=i;dirty=true;var m=document.getElementById("mny");if(m)m.textContent="¥ "+fmt(D.money)}
  var rn=readyN();if(rn!==rdy){var fl=rdy!==-1;rdy=rn;if(fl)render()}var done=false;document.querySelectorAll("[data-rd]").forEach(function(b){var s=(+b.dataset.rd-Date.now())/1000;if(s<=0)done=true;else b.textContent=fmtT(s)});if(done)render()},1000);
 setInterval(save,60000);
 document.addEventListener("visibilitychange",function(){if(document.hidden)save()});
 window.addEventListener("pagehide",save);
-Object.assign(window,{imgErr:imgErr,auth:auth,startM:startM,claimM:claimM,claimDaily:claimDaily,pull:pull,setTab:setTab,setSub:setSub,logout:logout,setMt:setMt,bossFight:bossFight,raidFight:raidFight,loadRaid:loadRaid,claimRaid:claimRaid,claimQ:claimQ,evolve:evolve,claimDaily:claimDaily,setPf:setPf,setCs:setCs,sendChat:sendChat,toggleSnd:toggleSnd,togAv:togAv,setAv:setAv,avErr:avErr,togT:togT,saveB:saveB,loadB:loadB,delB:delB,setPv:setPv,setSl:setSl,loadRk:loadRk,loadOpp:loadOpp,loadLog:loadLog,attack:attack,replayLog:replayLog,bvSpd:bvSpd,bvSkip:bvSkip,bvClose:bvClose});
+Object.assign(window,{imgErr:imgErr,auth:auth,startM:startM,claimM:claimM,claimDaily:claimDaily,pull:pull,setTab:setTab,setSub:setSub,logout:logout,setShop:setShop,copyK:copyK,buyVip:buyVip,equipVip:equipVip,setMt:setMt,bossFight:bossFight,raidFight:raidFight,loadRaid:loadRaid,claimRaid:claimRaid,claimQ:claimQ,evolve:evolve,claimDaily:claimDaily,setPf:setPf,setCs:setCs,sendChat:sendChat,toggleSnd:toggleSnd,togAv:togAv,setAv:setAv,avErr:avErr,togT:togT,saveB:saveB,loadB:loadB,delB:delB,setPv:setPv,setSl:setSl,loadRk:loadRk,loadOpp:loadOpp,loadLog:loadLog,attack:attack,replayLog:replayLog,bvSpd:bvSpd,bvSkip:bvSkip,bvClose:bvClose});
 render();
 </script>
 </body>
